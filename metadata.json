@@ -1,0 +1,6 @@
+{
+  "name": "NutriGuard AI",
+  "description": "Comprehensive supplement scanning, ingredient interaction checking, cycle tracking, and guardian support application powered by Gemini AI.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
