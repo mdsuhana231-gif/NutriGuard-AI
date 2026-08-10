@@ -4,6 +4,35 @@ export type FlowLevel = 'none' | 'light' | 'medium' | 'heavy';
 
 export type MoodType = 'Calm' | 'Sensitive' | 'Anxious' | 'Energetic' | 'Tired';
 
+export type SymptomType =
+  | 'Cramps'
+  | 'Fatigue'
+  | 'Headache'
+  | 'Bloating'
+  | 'Mood changes'
+  | 'Acne'
+  | 'Backache'
+  | 'Tender Breasts';
+
+export type SymptomSeverity = 'Mild' | 'Moderate' | 'Severe';
+
+export interface SymptomEntry {
+  id: string;
+  type: SymptomType;
+  severity: SymptomSeverity;
+}
+
+export interface PeriodRecord {
+  id: string;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  flow: FlowLevel;
+  symptoms: SymptomEntry[];
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Ingredient {
   id: string;
   name: string;
@@ -48,10 +77,17 @@ export interface CycleInfo {
   phase: 'Menstrual' | 'Follicular' | 'Ovulation' | 'Luteal';
   phaseDescription: string;
   fertileChance: 'Low' | 'Medium' | 'High';
-  periodDates: number[]; // Days of the month that are period days
-  fertileDates: number[]; // Days of the month in fertile window
-  currentMonth: string; // e.g. 'September 2023'
+  periodDates: number[]; // Days of current month that are actual period days
+  fertileDates: number[]; // Days of current month in fertile window
+  currentMonth: string; // e.g. 'August 2026'
   trendSummary: string;
+  lastPeriodStart?: string; // YYYY-MM-DD
+  lastPeriodEnd?: string; // YYYY-MM-DD
+  nextPredictedStart?: string; // YYYY-MM-DD
+  nextPredictedEnd?: string; // YYYY-MM-DD
+  averageCycleLength: number;
+  averagePeriodDuration: number;
+  hasEnoughData: boolean;
 }
 
 export interface GuardianConnection {
@@ -89,3 +125,4 @@ export interface InteractionReport {
   warnings: { title: string; detail: string; severity: 'low' | 'moderate' | 'high' }[];
   recommendations: string[];
 }
+

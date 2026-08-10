@@ -1,4 +1,5 @@
 import { Supplement, CycleInfo, DailyLog, UserProfile, AccessLog } from '../types';
+import { getInitialDefaultPeriods, computeCycleInfo, formatDateISO } from '../utils/cycleUtils';
 
 export const INITIAL_USER: UserProfile = {
   id: 'usr_sarah_123',
@@ -13,7 +14,7 @@ export const INITIAL_USER: UserProfile = {
       guardianName: 'Alex Smith',
       guardianEmail: 'alex@example.com',
       guardianCode: '918 234',
-      connectedAt: '2023-08-15',
+      connectedAt: formatDateISO(new Date()),
       status: 'approved',
     },
   ],
@@ -192,25 +193,15 @@ export const INITIAL_SUPPLEMENTS: Supplement[] = [
   },
 ];
 
-export const INITIAL_CYCLE_INFO: CycleInfo = {
-  currentDay: 14,
-  totalCycleDays: 28,
-  phase: 'Follicular',
-  phaseDescription: 'Ovulation approaching',
-  fertileChance: 'High',
-  periodDates: [3, 4, 5, 6],
-  fertileDates: [13, 14, 15, 16],
-  currentMonth: 'September 2023',
-  trendSummary: 'Regular cycles maintained for the last 3 months. No anomalies detected.',
-};
+export const INITIAL_CYCLE_INFO: CycleInfo = computeCycleInfo(getInitialDefaultPeriods());
 
 export const INITIAL_DAILY_LOG: DailyLog = {
-  date: '2023-09-14',
+  date: formatDateISO(new Date()),
   flow: 'medium',
   cramps: 1, // Mild
   fatigue: 0, // None
   mood: 'Sensitive',
-  notes: 'Feeling good, slight ovulation twinges.',
+  notes: 'Feeling good, slight energy shift.',
   supplementsTaken: ['supp_1', 'supp_2', 'supp_4'],
 };
 
@@ -226,7 +217,7 @@ export const INITIAL_ACCESS_LOGS: AccessLog[] = [
   {
     id: 'log_2',
     title: 'Data Sync Completed',
-    description: 'Apple Health integration updated successfully.',
+    description: 'Health sync updated successfully.',
     timestamp: '2 hrs ago',
     type: 'sync',
     severity: 'normal',
@@ -240,3 +231,4 @@ export const INITIAL_ACCESS_LOGS: AccessLog[] = [
     severity: 'warning',
   },
 ];
+

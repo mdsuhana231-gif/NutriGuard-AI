@@ -1,12 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   INITIAL_USER,
   INITIAL_SUPPLEMENTS,
-  INITIAL_CYCLE_INFO,
   INITIAL_DAILY_LOG,
   INITIAL_ACCESS_LOGS,
 } from './data/initialData';
-import { UserProfile, Supplement, DailyLog, AccessLog } from './types';
+import { UserProfile, Supplement, DailyLog, AccessLog, PeriodRecord, FlowLevel, MoodType } from './types';
+import {
+  loadSavedPeriods,
+  savePeriodsToStorage,
+  computeCycleInfo,
+  formatDateISO,
+} from './utils/cycleUtils';
 import { SplashScreen } from './components/SplashScreen';
 import { OnboardingScreen } from './components/OnboardingScreen';
 import { AuthScreen } from './components/AuthScreen';
@@ -26,13 +31,52 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<string>('home');
   const [user, setUser] = useState<UserProfile>(INITIAL_USER);
   const [supplements, setSupplements] = useState<Supplement[]>(INITIAL_SUPPLEMENTS);
-  const [cycleInfo] = useState(INITIAL_CYCLE_INFO);
+  
+  // Persistent Period Records & Computed Cycle Info
+  const [periodRecords, setPeriodRecords] = useState<PeriodRecord[]>(() => loadSavedPeriods());
+  const cycleInfo = useMemo(() => computeCycleInfo(periodRecords), [periodRecords]);
+
   const [dailyLog, setDailyLog] = useState<DailyLog>(INITIAL_DAILY_LOG);
   const [accessLogs, setAccessLogs] = useState<AccessLog[]>(INITIAL_ACCESS_LOGS);
   const [selectedSupplement, setSelectedSupplement] = useState<Supplement | null>(
     null
   );
   const [notificationToast, setNotificationToast] = useState<string | null>(null);
+
+  // Period Record State Handlers
+  const handleSavePeriodRecord = (record: PeriodRecord) => {
+    setPeriodRecords((prev) => {
+      const exists = prev.some((p) => p.id === record.id);
+      let updated: PeriodRecord[];
+      if (exists) {
+        updated = prev.map((p) => (p.id === record.id ? record : p));
+      } else {
+        updated = [record, ...prev];
+      }
+      updated.sort((a, b) => b.startDate.localeCompare(a.startDate));
+      savePeriodsToStorage(updated);
+      return updated;
+    });
+  };
+
+  const handleDeletePeriodRecord = (recordId: string) => {
+    setPeriodRecords((prev) => {
+      const updated = prev.filter((p) => p.id !== recordId);
+      savePeriodsToStorage(updated);
+      return updated;
+    });
+  };
+
+  const handleSaveDailySymptomLog = (flow: FlowLevel, cramps: number, fatigue: number, mood: MoodType) => {
+    setDailyLog((prev) => ({
+      ...prev,
+      date: formatDateISO(new Date()),
+      flow,
+      cramps,
+      fatigue,
+      mood,
+    }));
+  };
 
   // Handlers
   const handleRoleToggle = () => {
@@ -182,8 +226,10 @@ export default function App() {
         {activeTab === 'cycle' && (
           <CycleView
             cycleInfo={cycleInfo}
-            dailyLog={dailyLog}
-            onSaveLog={setDailyLog}
+            periodRecords={periodRecords}
+            onSavePeriodRecord={handleSavePeriodRecord}
+            onDeletePeriodRecord={handleDeletePeriodRecord}
+            onSaveDailySymptomLog={handleSaveDailySymptomLog}
           />
         )}
 
@@ -221,3 +267,4 @@ export default function App() {
     </div>
   );
 }
+
